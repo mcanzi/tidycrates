@@ -1,0 +1,46 @@
+Package: tidycrates
+Type: Package
+Title: Tidy Data from the 'Discogs' API
+Version: 0.3.0
+Authors@R:
+    person("Massimiliano", "Canzi", , "massimiliano.canzi@uni-konstanz.de", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-6124-0321"))
+Description: Sends requests to the 'Discogs' application programming
+    interface (API) <https://www.discogs.com/developers> and returns the
+    results as tidy tibbles. The 'Discogs' database can be searched, and
+    releases, master releases, artists and labels can be read from it,
+    along with the releases of an artist or label and the versions of a
+    master release. The collection folders, collection and wantlist of a
+    user can be listed, tallied and plotted, and marketplace statistics,
+    price suggestions and collection values can be read. Tracklists,
+    credits, formats, identifiers and companies of releases can be
+    unnested into one row per item. Requests can be made with a personal
+    access token or without one. They stay within the rate limit of the
+    API and are retried when the limit is exceeded.
+    Responses can be cached for the session, and paginated results can be
+    fetched in full.
+License: MIT + file LICENSE
+URL: https://github.com/mcanzi/tidycrates, https://mcanzi.de/tidycrates/
+BugReports: https://github.com/mcanzi/tidycrates/issues
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.1.0)
+Imports:
+    cli (>= 3.6.0),
+    dplyr (>= 1.1.0),
+    httr2 (>= 1.2.2),
+    jsonlite,
+    purrr (>= 1.0.0),
+    rlang (>= 1.1.0),
+    stringr (>= 1.5.0),
+    tibble,
+    utils
+Suggests:
+    cachem,
+    ggplot2 (>= 3.5.2),
+    memoise,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

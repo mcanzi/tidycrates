@@ -1,4 +1,4 @@
-# tidycrates <img src="man/figures/logo.png" align="right" height="139" alt="tidycrates logo" />
+# tidycrates <img src="man/figures/logo.png" align="right" height="139" alt="tidycrates logo, a record sleeve with a glacier and a sun, and a record sliding out, in front of buttercup leaves" />
 
 [![R-CMD-check](https://github.com/mcanzi/tidycrates/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mcanzi/tidycrates/actions/workflows/R-CMD-check.yaml)
 

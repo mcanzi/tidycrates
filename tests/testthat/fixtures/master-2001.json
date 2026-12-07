@@ -1,0 +1,40 @@
+{
+  "id": 2001,
+  "main_release": 1001,
+  "most_recent_release": 1006,
+  "genres": [
+    "Electronic",
+    "Pop"
+  ],
+  "styles": [
+    "Downtempo"
+  ],
+  "year": 1994,
+  "tracklist": [
+    {
+      "position": "1",
+      "type_": "track",
+      "title": "Lantern Weather",
+      "duration": "3:32"
+    },
+    {
+      "position": "2",
+      "type_": "track",
+      "title": "Lantern Weather (Dub)",
+      "duration": "3:30"
+    }
+  ],
+  "artists": [
+    {
+      "name": "Juniper Static",
+      "anv": "",
+      "join": "",
+      "role": "",
+      "tracks": "",
+      "id": 3001
+    }
+  ],
+  "title": "Lantern Weather",
+  "data_quality": "Correct",
+  "uri": "https://example.com/master/2001"
+}

@@ -9,7 +9,7 @@ check is a request itself and counts towards the limit."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">tidycrates</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,15 +47,14 @@ check is a request itself and counts towards the limit.</p>
 
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row and the columns <code>limit</code>, <code>used</code>,
-<code>remaining</code> and <code>authenticated</code>, or <code>NULL</code> invisibly if the API cannot
-be reached.</p>
+    <p>A tibble with one row and the columns <code>limit</code>, <code>used</code> and
+<code>remaining</code>, or <code>NULL</code> invisibly if the API cannot be reached.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>'Discogs' allows 60 requests a minute with a token and 25 without. Its
-documentation describes a moving average over a 60 second window. In
-tests made for tidycrates, the count followed clock minutes and was</p>
+    <p>'Discogs' allows 60 requests a minute. Its documentation describes a
+moving average over a 60 second window. In tests made for tidycrates,
+the count followed clock minutes and was</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>current <span class="sc">+</span> previous <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> seconds <span class="sc">/</span> <span class="dv">60</span>)</span></code></pre><p></p></div>
 <p>where <code>current</code> is the number of requests so far in this clock minute,
 <code>previous</code> the number in the minute before, and <code>seconds</code> the time since
@@ -63,9 +62,9 @@ this minute began. Requests of one minute therefore fade out over the
 next, and a burst counts for up to two minutes. Refused requests were
 counted too.</p>
 <p>tidycrates keeps the same count of its own requests. A request is sent
-at once while the count is 58 or less with a token, or 23 or less
-without, so up to 59 or 24 requests go out in a minute. Later requests
-wait until the count has room again, and no longer. If the response
+at once while the count is 58 or less, so up to 59 requests go out in a
+minute. Later requests wait until the count has room again, and no
+longer. If the response
 headers give another limit, the count may reach two below it. If
 'Discogs' reports a higher count, for example because other
 applications use the same token, the difference is added. Requests are

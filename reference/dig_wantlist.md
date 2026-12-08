@@ -1,8 +1,8 @@
 # List the wantlist of a user
 
-Lists the releases in the wantlist of a 'Discogs' user. Anyone can read
-a public wantlist. A private wantlist can only be read with the token of
-its owner, see
+Lists the releases in the wantlist of a 'Discogs' user. Any token can
+read a public wantlist. A private wantlist can only be read with the
+token of its owner, see
 [`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md).
 Without a username, the wantlist of the token owner is listed. Wantlists
 are never cached, so changes show up at once.

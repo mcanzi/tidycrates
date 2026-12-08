@@ -1,7 +1,7 @@
 # Get marketplace statistics
 
 Gets the lowest price and the number of copies for sale of releases in
-the 'Discogs' marketplace. A token is not needed.
+the 'Discogs' marketplace.
 
 ## Usage
 
@@ -20,7 +20,7 @@ dig_price_stats(id, currency = NULL)
 
   The currency of the prices, one of `"USD"`, `"GBP"`, `"EUR"`, `"CAD"`,
   `"AUD"`, `"JPY"`, `"CHF"`, `"MXN"`, `"BRL"`, `"NZD"`, `"SEK"` or
-  `"ZAR"`, or `NULL` for the default.
+  `"ZAR"`, or `NULL` for the currency of your account.
 
 ## Value
 
@@ -33,9 +33,8 @@ blocked.
 
 ## Details
 
-Prices change quickly, so these requests are never cached. Without a
-token and without `currency`, prices are in US dollars. With a token,
-they are in the buyer currency of your account.
+Prices change quickly, so these requests are never cached. Without
+`currency`, prices are in the buyer currency of your account.
 
 ## Restricted Data
 

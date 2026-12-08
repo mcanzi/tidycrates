@@ -31,7 +31,8 @@ dig_label_releases(id, all = FALSE, page = 1, per_page = 50)
 ## Value
 
 A tibble with one row per release, or `NULL` invisibly if the API cannot
-be reached.
+be reached. The columns are `release_id`, `title`, `artist`, `catno`,
+`format`, `year` and `status`. `year` is `NA` if it is unknown.
 
 ## Examples
 

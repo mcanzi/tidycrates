@@ -1,6 +1,6 @@
 # List the collection of a user
 
-Lists the releases in the collection of a 'Discogs' user. Anyone can
+Lists the releases in the collection of a 'Discogs' user. Any token can
 read a public collection. A private collection can only be read with the
 token of its owner, see
 [`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md).
@@ -86,10 +86,9 @@ fields cannot be read, a message says so and the conditions are `NA`.
 The folder names are read with one more request, as in
 [`dig_collection_folders()`](https://mcanzi.de/tidycrates/reference/dig_collection_folders.md).
 Other users can only see folder `0`, so the names of other folders are
-`NA` without the token of the owner. The request is skipped without a
-token, and when the token owner is known from an earlier call to be
-someone else. If the folders cannot be read, a message says so and the
-names are `NA`.
+`NA` without the token of the owner. The request is skipped when the
+token owner is known from an earlier call to be someone else. If the
+folders cannot be read, a message says so and the names are `NA`.
 
 ## Restricted Data
 

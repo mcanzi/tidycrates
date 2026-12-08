@@ -28,5 +28,5 @@ The user agent, invisibly if `agent` is given.
 
 ``` r
 dig_user_agent()
-#> [1] "tidycrates/0.3.0 (+https://github.com/mcanzi/tidycrates)"
+#> [1] "tidycrates/0.4.0 (+https://github.com/mcanzi/tidycrates)"
 ```

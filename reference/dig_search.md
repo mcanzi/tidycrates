@@ -1,9 +1,7 @@
 # Search the 'Discogs' database
 
 Searches the releases, master releases, artists and labels in the
-'Discogs' database. Search needs a token, see
-[`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md), but
-the token can belong to any user.
+'Discogs' database.
 
 ## Usage
 

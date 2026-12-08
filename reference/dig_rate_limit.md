@@ -11,14 +11,14 @@ dig_rate_limit()
 
 ## Value
 
-A tibble with one row and the columns `limit`, `used`, `remaining` and
-`authenticated`, or `NULL` invisibly if the API cannot be reached.
+A tibble with one row and the columns `limit`, `used` and `remaining`,
+or `NULL` invisibly if the API cannot be reached.
 
 ## Details
 
-'Discogs' allows 60 requests a minute with a token and 25 without. Its
-documentation describes a moving average over a 60 second window. In
-tests made for tidycrates, the count followed clock minutes and was
+'Discogs' allows 60 requests a minute. Its documentation describes a
+moving average over a 60 second window. In tests made for tidycrates,
+the count followed clock minutes and was
 
     current + previous * (1 - seconds / 60)
 
@@ -29,17 +29,16 @@ next, and a burst counts for up to two minutes. Refused requests were
 counted too.
 
 tidycrates keeps the same count of its own requests. A request is sent
-at once while the count is 58 or less with a token, or 23 or less
-without, so up to 59 or 24 requests go out in a minute. Later requests
-wait until the count has room again, and no longer. If the response
-headers give another limit, the count may reach two below it. If
-'Discogs' reports a higher count, for example because other applications
-use the same token, the difference is added. Requests are retried after
-HTTP 429 and 503 responses. A message says how long each wait of a
-second or more takes; when several items are fetched, the progress bar
-counts the wait down instead and its ETA includes the waits still to
-come. The limit only needs checking when other applications share the
-same token or IP address.
+at once while the count is 58 or less, so up to 59 requests go out in a
+minute. Later requests wait until the count has room again, and no
+longer. If the response headers give another limit, the count may reach
+two below it. If 'Discogs' reports a higher count, for example because
+other applications use the same token, the difference is added. Requests
+are retried after HTTP 429 and 503 responses. A message says how long
+each wait of a second or more takes; when several items are fetched, the
+progress bar counts the wait down instead and its ETA includes the waits
+still to come. The limit only needs checking when other applications
+share the same token or IP address.
 
 The count uses the clock of your computer. A clock that is off by a
 second changes it by about one request, which the margin of two covers.

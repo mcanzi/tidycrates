@@ -9,21 +9,19 @@ collection folders, collection and wantlist of a user can be listed,
 tallied and plotted, and marketplace statistics, price suggestions and
 collection values can be read. Tracklists, credits, formats, identifiers
 and companies of releases can be unnested into one row per item.
-Requests can be made with a personal access token or without one. They
-stay within the rate limit of the API and are retried when the limit is
-exceeded. Responses can be cached for the session, and paginated results
-can be fetched in full.
+Requests need a personal access token. They stay within the rate limit
+of the API and are retried when the limit is exceeded. Responses can be
+cached for the session, and paginated results can be fetched in full.
 
 ## Details
 
-Requests are sent to the 'Discogs' API at <https://api.discogs.com>.
-Without a token, 'Discogs' allows 25 requests a minute. With a personal
-access token set by
-[`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md), the
-limit is 60 requests a minute, the database can be searched, your own
-private collection and wantlist can be read, and price suggestions and
-the value of your collection are available. tidycrates counts requests
-as 'Discogs' does, so small batches are sent at once and later requests
+Requests are sent to the 'Discogs' API at `https://api.discogs.com`.
+Since 1 December 2026, 'Discogs' answers only requests that carry a
+personal access token, set by
+[`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md).
+Without one, functions stop with an error before sending a request.
+'Discogs' allows 60 requests a minute. tidycrates counts requests as
+'Discogs' does, so small batches are sent at once and later requests
 wait only until 'Discogs' has room for them.
 [`dig_rate_limit()`](https://mcanzi.de/tidycrates/reference/dig_rate_limit.md)
 explains the count and why the throttle of httr2 is not used. Requests

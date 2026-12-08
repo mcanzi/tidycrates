@@ -1,9 +1,8 @@
 # Get price suggestions
 
 Gets the prices 'Discogs' suggests for releases in each condition, from
-Mint to Poor. Price suggestions need a token, see
-[`dig_auth()`](https://mcanzi.de/tidycrates/reference/dig_auth.md), and
-the seller settings of the account must be filled in on 'Discogs'.
+Mint to Poor. The seller settings of the account that owns the token
+must be filled in on 'Discogs'.
 
 ## Usage
 

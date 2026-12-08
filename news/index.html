@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidycrates</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,15 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="tidycrates-040">tidycrates 0.4.0<a class="anchor" aria-label="anchor" href="#tidycrates-040"></a></h2>
+<ul><li>Since 1 December 2026, ‘Discogs’ answers requests without a personal access token with HTTP 401. Every function that sends requests now needs a token, set with <code><a href="../reference/dig_auth.html">dig_auth()</a></code> or in <code>DISCOGS_TOKEN</code>, and stops with an error before sending a request when none is set. The token is checked once for every request, instead of in <code><a href="../reference/dig_search.html">dig_search()</a></code>, <code><a href="../reference/dig_price_suggestions.html">dig_price_suggestions()</a></code> and <code><a href="../reference/dig_collection_value.html">dig_collection_value()</a></code> only.</li>
+<li>An HTTP 401 error says to check the token.</li>
+<li>Requests without a token are no longer counted apart, at 25 a minute. <code><a href="../reference/dig_rate_limit.html">dig_rate_limit()</a></code> no longer has the <code>authenticated</code> column.</li>
+<li>The package help gives the address of the API as code instead of a link, because it answers link checks with HTTP 401.</li>
+<li>The help of <code><a href="../reference/dig_label_releases.html">dig_label_releases()</a></code> lists its columns.</li>
+<li>The checks of text arguments, the plot themes and the readers of the database functions share their code. Their outputs are unchanged.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="tidycrates-030">tidycrates 0.3.0<a class="anchor" aria-label="anchor" href="#tidycrates-030"></a></h2>
 <ul><li>
 <code><a href="../reference/dig_collection.html">dig_collection()</a></code> returns the folder name of each copy in a <code>folder</code> column. The folders are read with one more request, which is skipped without a token and when the token owner is known to be someone else. In these cases, and when that request fails, the names are <code>NA</code> and the collection is still returned.</li>
@@ -43,7 +52,7 @@
 <li>A byte order mark at the start of a response is removed without a warning.</li>
 <li>A wrong filter in <code><a href="../reference/dig_search.html">dig_search()</a></code>, and <code>unique = TRUE</code> in <code><a href="../reference/dig_tally.html">dig_tally()</a></code> for data without an ID column, stop with a plain error, without the purrr or dplyr context around it.</li>
 <li>The option <code>tidycrates.cache</code> must be <code>TRUE</code> or <code>FALSE</code>. Other values, such as <code>"yes"</code>, used to turn the cache off without saying so.</li>
-<li>The readers, the rate limit messages and the plots share their code instead of repeating it. Their outputs are unchanged.</li>
+<li>The readers, the rate limit messages and the plots share their code. Their outputs are unchanged.</li>
 <li>The pkgdown site takes its theme from the stylesheet of mcanzi.de, <code>https://mcanzi.de/css/pkgdown.css</code>, instead of keeping its own. Its web app manifest gives the package name and finds its icons. The README installs the package from R-universe.</li>
 </ul></div>
     <div class="section level2">
@@ -77,7 +86,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="tidycrates-010">tidycrates 0.1.0<a class="anchor" aria-label="anchor" href="#tidycrates-010"></a></h2>
 <p>First release.</p>
-<ul><li>Core request layer with token authentication, a custom user agent, throttling to the ‘Discogs’ rate limit, retries after HTTP 429, pagination and optional caching.</li>
+<ul><li>A request layer with token authentication, a custom user agent, throttling to the ‘Discogs’ rate limit, retries after HTTP 429, pagination and optional caching.</li>
 <li>
 <code><a href="../reference/dig_release.html">dig_release()</a></code>, <code><a href="../reference/dig_master.html">dig_master()</a></code>, <code><a href="../reference/dig_artist.html">dig_artist()</a></code> and <code><a href="../reference/dig_label.html">dig_label()</a></code> read the ‘Discogs’ database. Images and prices are left out.</li>
 <li>

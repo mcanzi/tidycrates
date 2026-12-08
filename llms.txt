@@ -8,12 +8,11 @@ returns tidy tibbles. Releases, master releases, artists and labels come
 back with one row each, and their tracklists, credits, formats,
 identifiers and companies can be unnested into one row per item.
 
-Requests stay within the rate limit of the API, which is 25 requests a
-minute without a token and 60 with one. tidycrates counts them the way
-Discogs does, so small batches are sent at once and longer ones wait
-only as long as needed. A request that still hits the limit is retried.
-Long lists can be fetched in full with `all = TRUE`, and responses can
-be cached for the session.
+Requests stay within the rate limit of the API, which is 60 requests a
+minute. tidycrates counts them the way Discogs does, so small batches
+are sent at once and longer ones wait only as long as needed. A request
+that still hits the limit is retried. Long lists can be fetched in full
+with `all = TRUE`, and responses can be cached for the session.
 
 ## Installation
 
@@ -26,9 +25,8 @@ install.packages("tidycrates", repos = c("https://mcanzi.r-universe.dev", "https
 
 ## Token
 
-The database can be read without a token, but searching it needs one. A
-personal access token also raises the limit to 60 requests a minute.
-Generate one in the [developer
+Since 1 December 2026, the Discogs API answers only requests that carry
+a personal access token. Generate one in the [developer
 settings](https://www.discogs.com/settings/developers) of your Discogs
 account and add it to `.Renviron`, so it stays out of your scripts:
 
@@ -149,7 +147,7 @@ dig_master_versions(2001) |>
 [`dig_collection()`](https://mcanzi.de/tidycrates/reference/dig_collection.md)
 and
 [`dig_wantlist()`](https://mcanzi.de/tidycrates/reference/dig_wantlist.md)
-list the releases in the collection or wantlist of a user. Anyone can
+list the releases in the collection or wantlist of a user. Any token can
 read a public collection, but a private one can only be read with the
 token of its owner. Without a username, they read the collection or
 wantlist of the token owner. The notes that users write are left out.
@@ -231,7 +229,6 @@ read without relying on colour alone.
 
 [`dig_price_stats()`](https://mcanzi.de/tidycrates/reference/dig_price_stats.md)
 gets the lowest price and the number of copies for sale of releases.
-With a token,
 [`dig_price_suggestions()`](https://mcanzi.de/tidycrates/reference/dig_price_suggestions.md)
 gets the price Discogs suggests for each condition and
 [`dig_collection_value()`](https://mcanzi.de/tidycrates/reference/dig_collection_value.md)

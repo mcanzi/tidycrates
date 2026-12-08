@@ -9,19 +9,20 @@ dig_auth(token = Sys.getenv("DISCOGS_TOKEN"))
 \arguments{
 \item{token}{A personal access token. By default the value of the
 \code{DISCOGS_TOKEN} environment variable. An empty string removes the
-token, so requests are made without one. Spaces at either end are
-removed, and a token with spaces or line breaks inside is rejected.}
+token, so requests stop with an error until a token is set again.
+Spaces at either end are removed, and a token with spaces or line
+breaks inside is rejected.}
 }
 \value{
 \code{TRUE} if a token is set and \code{FALSE} otherwise, invisibly.
 }
 \description{
-Sets the personal access token used for requests in this session. With a
-token, 'Discogs' allows 60 requests a minute instead of 25,
-\code{\link[=dig_collection]{dig_collection()}} and \code{\link[=dig_wantlist]{dig_wantlist()}} can read your own collection and
-wantlist when they are private, and \code{\link[=dig_search]{dig_search()}},
-\code{\link[=dig_price_suggestions]{dig_price_suggestions()}} and \code{\link[=dig_collection_value]{dig_collection_value()}} work. A token
-can be generated at \url{https://www.discogs.com/settings/developers}.
+Sets the personal access token used for requests in this session. Since
+1 December 2026, 'Discogs' answers only requests that carry a token, so
+every function that sends requests needs one. A token can be generated
+at \url{https://www.discogs.com/settings/developers}. With the token of
+their owner, \code{\link[=dig_collection]{dig_collection()}} and \code{\link[=dig_wantlist]{dig_wantlist()}} can also read
+private collections and wantlists.
 }
 \details{
 If \code{dig_auth()} is never called, the \code{DISCOGS_TOKEN} environment

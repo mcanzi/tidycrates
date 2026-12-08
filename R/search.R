@@ -1,8 +1,7 @@
 #' Search the 'Discogs' database
 #'
 #' Searches the releases, master releases, artists and labels in the
-#' 'Discogs' database. Search needs a token, see [dig_auth()], but the token
-#' can belong to any user.
+#' 'Discogs' database.
 #'
 #' Give a search query, one or more filters, or both. Each filter searches
 #' one field, so `artist = "Juniper Static"` finds releases by that artist
@@ -71,7 +70,6 @@ dig_search <- function(query = NULL, type = NULL, title = NULL, release_title = 
   if (length(filters) == 0) {
     cli::cli_abort("Give a search {.arg query}, a filter or both.")
   }
-  check_token()
   names(filters)[names(filters) == "query"] <- "q"
   items <- dig_get_pages(
     "database/search", "results",

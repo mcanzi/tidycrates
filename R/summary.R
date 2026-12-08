@@ -32,7 +32,7 @@
 #'
 #' Collections and wantlists have no country, because 'Discogs' does not
 #' return it for them. To tally a collection by country, get its releases
-#' first with `dig_release(collection$release_id)`. This sends one request
+#' first with `dig_release(collection$release_id)`, which sends one request
 #' for each release.
 #'
 #' Tallies of a collection or wantlist are still Restricted Data, see
@@ -146,24 +146,22 @@ count_values <- function(tally, by, n) {
 tally_by <- eval(formals(dig_tally)$by)
 
 tally_column <- function(x, by) {
-  has <- \(column) column %in% names(x)
   switch(by,
     genre = "genres",
     style = "styles",
     added = "date_added",
-    format = if (has("major_formats")) "major_formats" else "format",
+    format = if (has_column(x, "major_formats")) "major_formats" else "format",
     year = ,
-    decade = if (has("year")) "year" else "released",
+    decade = if (has_column(x, "year")) "year" else "released",
     by
   )
 }
 
 tally_values <- function(x, by, call) {
-  has <- \(column) column %in% names(x)
   column <- tally_column(x, by)
-  if (!has(column)) {
-    usable <- purrr::keep(tally_by, \(b) has(tally_column(x, b)))
-    from_releases <- has("release_id") && !by %in% c("role", "added")
+  if (!has_column(x, column)) {
+    usable <- purrr::keep(tally_by, \(b) has_column(x, tally_column(x, b)))
+    from_releases <- has_column(x, "release_id") && !by %in% c("role", "added")
     cli::cli_abort(
       c(
         "{.arg x} has no {.field {column}} column, so it cannot be tallied by {.val {by}}.",
@@ -231,13 +229,13 @@ check_tally_values <- function(values, column, by, call) {
 }
 
 release_key <- function(x, call = rlang::caller_env()) {
-  if ("release_id" %in% names(x)) {
+  if (has_column(x, "release_id")) {
     return("release_id")
   }
-  if (all(c("type", "id") %in% names(x))) {
+  if (all(has_column(x, c("type", "id")))) {
     return(c("type", "id"))
   }
-  if ("master_id" %in% names(x)) {
+  if (has_column(x, "master_id")) {
     return("master_id")
   }
   cli::cli_abort("{.arg x} has no ID column, so {.code unique = TRUE} cannot be used.", call = call)

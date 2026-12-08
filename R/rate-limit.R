@@ -3,9 +3,9 @@
 #' Asks 'Discogs' how many requests are left in the current window. The
 #' check is a request itself and counts towards the limit.
 #'
-#' 'Discogs' allows 60 requests a minute with a token and 25 without. Its
-#' documentation describes a moving average over a 60 second window. In
-#' tests made for tidycrates, the count followed clock minutes and was
+#' 'Discogs' allows 60 requests a minute. Its documentation describes a
+#' moving average over a 60 second window. In tests made for tidycrates,
+#' the count followed clock minutes and was
 #'
 #' ```
 #' current + previous * (1 - seconds / 60)
@@ -18,9 +18,9 @@
 #' counted too.
 #'
 #' tidycrates keeps the same count of its own requests. A request is sent
-#' at once while the count is 58 or less with a token, or 23 or less
-#' without, so up to 59 or 24 requests go out in a minute. Later requests
-#' wait until the count has room again, and no longer. If the response
+#' at once while the count is 58 or less, so up to 59 requests go out in a
+#' minute. Later requests wait until the count has room again, and no
+#' longer. If the response
 #' headers give another limit, the count may reach two below it. If
 #' 'Discogs' reports a higher count, for example because other
 #' applications use the same token, the difference is added. Requests are
@@ -54,9 +54,8 @@
 #' 46 seconds with even spacing, and 300 requests took about as long with
 #' both.
 #'
-#' @return A tibble with one row and the columns `limit`, `used`,
-#'   `remaining` and `authenticated`, or `NULL` invisibly if the API cannot
-#'   be reached.
+#' @return A tibble with one row and the columns `limit`, `used` and
+#'   `remaining`, or `NULL` invisibly if the API cannot be reached.
 #'
 #' @examplesIf interactive()
 #' dig_rate_limit()
@@ -70,7 +69,7 @@ dig_rate_limit <- function() {
   dig_env$rate_limit
 }
 
-store_rate_limit <- function(resp, token) {
+store_rate_limit <- function(resp) {
   limit <- rate_header(resp)
   if (is.na(limit)) {
     return(invisible())
@@ -78,8 +77,7 @@ store_rate_limit <- function(resp, token) {
   dig_env$rate_limit <- tibble::tibble(
     limit = limit,
     used = rate_header(resp, "-used"),
-    remaining = rate_header(resp, "-remaining"),
-    authenticated = !is.null(token)
+    remaining = rate_header(resp, "-remaining")
   )
   invisible()
 }

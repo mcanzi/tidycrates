@@ -4,7 +4,7 @@
 
 tidycrates reads the [Discogs](https://www.discogs.com/) database through the [Discogs API](https://www.discogs.com/developers) and returns <span class="hl">tidy tibbles</span>. Releases, master releases, artists and labels come back with one row each, and their tracklists, credits, formats, identifiers and companies can be unnested into one row per item.
 
-Requests stay within the <span class="hl">rate limit</span> of the API, which is 25 requests a minute without a token and 60 with one. tidycrates counts them the way Discogs does, so small batches are sent at once and longer ones wait only as long as needed. A request that still hits the limit is retried. Long lists can be fetched in full with `all = TRUE`, and responses can be cached for the session.
+Requests stay within the <span class="hl">rate limit</span> of the API, which is 60 requests a minute. tidycrates counts them the way Discogs does, so small batches are sent at once and longer ones wait only as long as needed. A request that still hits the limit is retried. Long lists can be fetched in full with `all = TRUE`, and responses can be cached for the session.
 
 ## Installation
 
@@ -16,7 +16,7 @@ install.packages("tidycrates", repos = c("https://mcanzi.r-universe.dev", "https
 
 ## Token
 
-The database can be read without a token, but searching it needs one. A <span class="hl">personal access token</span> also raises the limit to 60 requests a minute. Generate one in the [developer settings](https://www.discogs.com/settings/developers) of your Discogs account and add it to `.Renviron`, so it stays out of your scripts:
+Since 1 December 2026, the Discogs API answers only requests that carry a <span class="hl">personal access token</span>. Generate one in the [developer settings](https://www.discogs.com/settings/developers) of your Discogs account and add it to `.Renviron`, so it stays out of your scripts:
 
 ```r
 usethis::edit_r_environ()
@@ -106,7 +106,7 @@ dig_master_versions(2001) |>
 #> 3       1006 Poland      1997       Cassette
 ```
 
-`dig_collection()` and `dig_wantlist()` list the releases in the collection or wantlist of a user. Anyone can read a public collection, but a private one can only be read with the token of its owner. Without a username, they read the collection or wantlist of the token owner. The notes that users write are left out. Collections and wantlists are Restricted Data, see [Terms of use](#terms-of-use).
+`dig_collection()` and `dig_wantlist()` list the releases in the collection or wantlist of a user. Any token can read a public collection, but a private one can only be read with the token of its owner. Without a username, they read the collection or wantlist of the token owner. The notes that users write are left out. Collections and wantlists are Restricted Data, see [Terms of use](#terms-of-use).
 
 `dig_collection_folders()` lists the folders of a collection, and their IDs can be passed to `dig_collection()`, which also gives the folder name of each copy:
 
@@ -159,7 +159,7 @@ dig_plot(dig_artist_releases(3001, all = TRUE), "role")
 
 Every plot has a title, a subtitle that says what is shown, alt text for screen readers and the caption "Data provided by Discogs.". Values are written next to their marks, and the colours have enough contrast to be read without relying on colour alone.
 
-`dig_price_stats()` gets the lowest price and the number of copies for sale of releases. With a token, `dig_price_suggestions()` gets the price Discogs suggests for each condition and `dig_collection_value()` the value of your own collection. Prices are never cached, and they are Restricted Data, see [Terms of use](#terms-of-use):
+`dig_price_stats()` gets the lowest price and the number of copies for sale of releases. `dig_price_suggestions()` gets the price Discogs suggests for each condition and `dig_collection_value()` the value of your own collection. Prices are never cached, and they are Restricted Data, see [Terms of use](#terms-of-use):
 
 ```r
 dig_price_stats(c(1001, 1002))

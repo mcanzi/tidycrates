@@ -70,7 +70,7 @@ added to 'Discogs'.
 
 Collections and wantlists have no country, because 'Discogs' does not
 return it for them. To tally a collection by country, get its releases
-first with \code{dig_release(collection$release_id)}. This sends one request
+first with \code{dig_release(collection$release_id)}, which sends one request
 for each release.
 
 Tallies of a collection or wantlist are still Restricted Data, see

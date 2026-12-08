@@ -12,7 +12,7 @@ dig_price_stats(id, currency = NULL)
 
 \item{currency}{The currency of the prices, one of \code{"USD"}, \code{"GBP"},
 \code{"EUR"}, \code{"CAD"}, \code{"AUD"}, \code{"JPY"}, \code{"CHF"}, \code{"MXN"}, \code{"BRL"}, \code{"NZD"},
-\code{"SEK"} or \code{"ZAR"}, or \code{NULL} for the default.}
+\code{"SEK"} or \code{"ZAR"}, or \code{NULL} for the currency of your account.}
 }
 \value{
 A tibble with one row per release, or \code{NULL} invisibly if the API
@@ -24,12 +24,11 @@ the release is blocked.
 }
 \description{
 Gets the lowest price and the number of copies for sale of releases in
-the 'Discogs' marketplace. A token is not needed.
+the 'Discogs' marketplace.
 }
 \details{
-Prices change quickly, so these requests are never cached. Without a
-token and without \code{currency}, prices are in US dollars. With a token,
-they are in the buyer currency of your account.
+Prices change quickly, so these requests are never cached. Without
+\code{currency}, prices are in the buyer currency of your account.
 }
 \section{Restricted Data}{
 

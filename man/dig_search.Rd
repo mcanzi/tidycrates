@@ -74,8 +74,7 @@ apply to a type, such as \code{catno} for artists, are \code{NA}.
 }
 \description{
 Searches the releases, master releases, artists and labels in the
-'Discogs' database. Search needs a token, see \code{\link[=dig_auth]{dig_auth()}}, but the token
-can belong to any user.
+'Discogs' database.
 }
 \details{
 Give a search query, one or more filters, or both. Each filter searches

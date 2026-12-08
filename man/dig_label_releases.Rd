@@ -19,7 +19,8 @@ are ignored.}
 }
 \value{
 A tibble with one row per release, or \code{NULL} invisibly if the API
-cannot be reached.
+cannot be reached. The columns are \code{release_id}, \code{title}, \code{artist},
+\code{catno}, \code{format}, \code{year} and \code{status}. \code{year} is \code{NA} if it is unknown.
 }
 \description{
 Lists the releases of a label or other company.

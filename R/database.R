@@ -33,10 +33,10 @@
 #' @export
 dig_release <- function(id) {
   ids <- check_ids(id, "r")
-  fetch_rows(ids, "releases", \(body, id) parse_release(body))
+  fetch_rows(ids, "releases", parse_release)
 }
 
-parse_release <- function(body) {
+parse_release <- function(body, ...) {
   item <- one_item(body)
   body <- item[[1]]
   tibble::tibble(
@@ -94,10 +94,10 @@ parse_release <- function(body) {
 #' @export
 dig_master <- function(id) {
   ids <- check_ids(id, "m")
-  fetch_rows(ids, "masters", \(body, id) parse_master(body))
+  fetch_rows(ids, "masters", parse_master)
 }
 
-parse_master <- function(body) {
+parse_master <- function(body, ...) {
   item <- one_item(body)
   tibble::tibble(
     master_id = int(item, "id"),
@@ -139,10 +139,10 @@ parse_master <- function(body) {
 #' @export
 dig_artist <- function(id) {
   ids <- check_ids(id, "a")
-  fetch_rows(ids, "artists", \(body, id) parse_artist(body))
+  fetch_rows(ids, "artists", parse_artist)
 }
 
-parse_artist <- function(body) {
+parse_artist <- function(body, ...) {
   item <- one_item(body)
   body <- item[[1]]
   tibble::tibble(
@@ -193,10 +193,10 @@ people_tibble <- function(items) {
 #' @export
 dig_label <- function(id) {
   ids <- check_ids(id, "l")
-  fetch_rows(ids, "labels", \(body, id) parse_label(body))
+  fetch_rows(ids, "labels", parse_label)
 }
 
-parse_label <- function(body) {
+parse_label <- function(body, ...) {
   item <- one_item(body)
   sublabels <- as_items(item[[1]][["sublabels"]])
   tibble::tibble(

@@ -52,8 +52,8 @@ dig_plot <- function(x,
   tally <- tally_long(x, by, unique)
   data <- count_values(tally, by, n)
   unit <- dplyr::case_when(
-    "type" %in% names(x) && any(x$type %in% c("artist", "label")) ~ "results",
-    unique || !"instance_id" %in% names(x) ~ "releases",
+    has_column(x, "type") && any(x$type %in% c("artist", "label")) ~ "results",
+    unique || !has_column(x, "instance_id") ~ "releases",
     .default = "copies"
   )
   about <- list(by = by, total = tally$rows, unit = unit)
@@ -115,12 +115,7 @@ plot_ranking <- function(data, n, values, about) {
         count_of(top$n, about$unit), " (", percent(top$share), ")."
       )
     ) +
-    theme_dig() +
-    ggplot2::theme(
-      axis.text.x = ggplot2::element_blank(),
-      panel.grid.major = ggplot2::element_blank(),
-      axis.text.y = ggplot2::element_text(colour = dig_colours[["ink"]], hjust = 1)
-    )
+    theme_dig(axis = "y")
 }
 
 plot_decades <- function(data, about) {
@@ -141,12 +136,7 @@ plot_decades <- function(data, about) {
         data$name[nrow(data)], ". The most are from the ", peak$name, ", with ", big_number(peak$n), "."
       )
     ) +
-    theme_dig() +
-    ggplot2::theme(
-      axis.text.y = ggplot2::element_blank(),
-      panel.grid.major = ggplot2::element_blank(),
-      axis.text.x = ggplot2::element_text(colour = dig_colours[["ink"]])
-    )
+    theme_dig(axis = "x")
 }
 
 plot_years <- function(data, about) {
@@ -163,8 +153,7 @@ plot_years <- function(data, about) {
         ". The most are from ", peak$year, ", with ", big_number(peak$n), "."
       )
     ) +
-    theme_dig() +
-    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank())
+    theme_dig()
 }
 
 plot_growth <- function(data, about) {
@@ -190,8 +179,7 @@ plot_growth <- function(data, about) {
         format(last$added, "%B %Y"), ", reaching ", big_number(last$total), "."
       )
     ) +
-    theme_dig() +
-    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), panel.grid.major.x = ggplot2::element_blank())
+    theme_dig()
 }
 
 plot_empty <- function(about) {
@@ -229,8 +217,8 @@ time_subtitle <- function(counted, about) {
   paste0(count_of(about$total, about$unit), unknown, ".")
 }
 
-theme_dig <- function() {
-  ggplot2::theme_minimal(base_size = 12) +
+theme_dig <- function(axis = NULL) {
+  theme <- ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(
       plot.title = ggplot2::element_text(face = "bold", size = 15, colour = dig_colours[["ink"]]),
       plot.subtitle = ggplot2::element_text(
@@ -245,8 +233,15 @@ theme_dig <- function() {
       plot.margin = ggplot2::margin(16, 20, 12, 16),
       axis.text = ggplot2::element_text(colour = dig_colours[["ink_soft"]], size = 10),
       panel.grid.major = ggplot2::element_line(colour = dig_colours[["grid"]], linewidth = 0.3),
+      panel.grid.major.x = ggplot2::element_blank(),
       panel.grid.minor = ggplot2::element_blank()
     )
+  if (is.null(axis)) {
+    return(theme)
+  }
+  text <- list(ggplot2::element_text(colour = dig_colours[["ink"]]), ggplot2::element_blank())
+  names(text) <- paste0("axis.text.", c(axis, setdiff(c("x", "y"), axis)))
+  theme + do.call(ggplot2::theme, c(text, list(panel.grid.major = ggplot2::element_blank())))
 }
 
 count_of <- function(n, unit) {

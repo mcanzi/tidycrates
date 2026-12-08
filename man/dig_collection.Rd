@@ -48,7 +48,7 @@ are factors from best to worst, with the same grades as
 none.
 }
 \description{
-Lists the releases in the collection of a 'Discogs' user. Anyone can
+Lists the releases in the collection of a 'Discogs' user. Any token can
 read a public collection. A private collection can only be read with
 the token of its owner, see \code{\link[=dig_auth]{dig_auth()}}. Without a username, the
 collection of the token owner is listed.
@@ -68,9 +68,9 @@ fields cannot be read, a message says so and the conditions are \code{NA}.
 The folder names are read with one more request, as in
 \code{\link[=dig_collection_folders]{dig_collection_folders()}}. Other users can only see folder \code{0}, so the
 names of other folders are \code{NA} without the token of the owner. The
-request is skipped without a token, and when the token owner is known
-from an earlier call to be someone else. If the folders cannot be read,
-a message says so and the names are \code{NA}.
+request is skipped when the token owner is known from an earlier call
+to be someone else. If the folders cannot be read, a message says so
+and the names are \code{NA}.
 }
 \section{Restricted Data}{
 

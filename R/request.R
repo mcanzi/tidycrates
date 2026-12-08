@@ -2,31 +2,27 @@ base_url <- "https://api.discogs.com"
 
 minute <- 60
 
-request_cap <- function(token = auth_token()) {
-  limit <- dig_env[[limit_key(token)]] %||% (if (is.null(token)) 25 else 60)
-  limit - 2
+request_cap <- function() {
+  (dig_env$limit %||% 60) - 2
 }
 
-dig_request <- function(path, query = list(), token = auth_token()) {
-  req <- httr2::request(base_url) |>
+dig_request <- function(path, query, token) {
+  httr2::request(base_url) |>
     httr2::req_url_path_append(path) |>
     httr2::req_url_query(!!!query) |>
     httr2::req_user_agent(user_agent()) |>
     httr2::req_timeout(60) |>
-    httr2::req_error(body = error_body)
-  if (!is.null(token)) {
-    req <- httr2::req_headers_redacted(req, Authorization = paste0("Discogs token=", token))
-  }
-  req
+    httr2::req_error(body = error_body) |>
+    httr2::req_headers_redacted(Authorization = paste0("Discogs token=", token))
 }
 
-perform <- function(req, token, max_tries = 4) {
+perform <- function(req, max_tries = 4) {
   for (attempt in seq_len(max_tries)) {
-    wait_for_slot(token)
-    before <- request_tally(logged_requests(token), now())
-    resp <- tryCatch(httr2::req_perform(req), httr2_http = identity, finally = record_request(token))
+    wait_for_slot()
+    before <- request_tally(logged_requests(), now())
+    resp <- tryCatch(httr2::req_perform(req), httr2_http = identity, finally = record_request())
     failed <- inherits(resp, "httr2_http")
-    sync_tally(if (failed) resp$resp else resp, token, before)
+    sync_tally(if (failed) resp$resp else resp, before)
     if (!failed) {
       return(resp)
     }
@@ -42,9 +38,9 @@ perform <- function(req, token, max_tries = 4) {
   }
 }
 
-wait_for_slot <- function(token) {
+wait_for_slot <- function() {
   hold(
-    tally_wait(logged_requests(token), now(), request_cap(token)),
+    tally_wait(logged_requests(), now(), request_cap()),
     "Waiting {n} second{?s} for the 'Discogs' rate limit.",
     \(n) paste0("rate limit wait ", n, "s")
   )
@@ -76,8 +72,7 @@ start_progress <- function(name, total, envir = parent.frame()) {
     total = total,
     done = 0,
     waited = 0,
-    start = now(),
-    token = tryCatch(auth_token(), error = \(e) NULL)
+    start = now()
   )
   bar$id <- cli::cli_progress_bar(
     name,
@@ -102,7 +97,7 @@ show_progress <- function(bar, status) {
 progress_status <- function(bar, wait = 0, note = NULL) {
   latency <- if (bar$done > 0) max(0, now() - bar$start - bar$waited) / bar$done else 0
   at <- now() + wait
-  seconds <- wait + predict_finish(logged_requests(bar$token), at, request_cap(bar$token), bar$total - bar$done, latency)
+  seconds <- wait + predict_finish(logged_requests(), at, request_cap(), bar$total - bar$done, latency)
   paste(c(paste0("ETA: ", format_seconds(seconds)), note), collapse = ", ")
 }
 
@@ -172,12 +167,12 @@ tally_wait <- function(times, at, cap) {
   next_minute - minute * (cap - counts$current) / counts$previous - at
 }
 
-record_request <- function(token, n = 1) {
-  dig_env[[log_key(token)]] <- c(logged_requests(token), rep(now(), n))
+record_request <- function(n = 1) {
+  dig_env$requests <- c(logged_requests(), rep(now(), n))
 }
 
-logged_requests <- function(token) {
-  times <- dig_env[[log_key(token)]]
+logged_requests <- function() {
+  times <- dig_env$requests
   times[times >= minute * floor(now() / minute) - minute]
 }
 
@@ -185,24 +180,16 @@ rate_header <- function(resp, name = "") {
   as_int(httr2::resp_header(resp, paste0("x-discogs-ratelimit", name)))
 }
 
-sync_tally <- function(resp, token, before) {
+sync_tally <- function(resp, before) {
   limit <- rate_header(resp)
   if (!is.na(limit) && limit > 2) {
-    dig_env[[limit_key(token)]] <- limit
+    dig_env$limit <- limit
   }
   used <- rate_header(resp, "-used")
   missing <- if (is.na(used)) 0 else used - ceiling(before)
   if (missing > 0) {
-    record_request(token, missing)
+    record_request(missing)
   }
-}
-
-log_key <- function(token) {
-  if (is.null(token)) "requests" else "requests_token"
-}
-
-limit_key <- function(token) {
-  paste0(log_key(token), "_limit")
 }
 
 now <- function() {
@@ -233,9 +220,9 @@ read_json <- function(resp) {
   jsonlite::fromJSON(text, simplifyVector = FALSE)
 }
 
-fetch <- function(path, query = list(), token = auth_token()) {
+fetch <- function(path, query, token) {
   resp <- dig_request(path, query, token) |>
-    perform(token) |>
+    perform() |>
     tryCatch(
       httr2_failure = \(e) unavailable("Could not reach the Discogs API. Check your internet connection.", e),
       httr2_http = \(e) {
@@ -247,7 +234,7 @@ fetch <- function(path, query = list(), token = auth_token()) {
         unavailable("The Discogs API is not available at the moment (HTTP {status}).", e)
       }
     )
-  store_rate_limit(resp, token)
+  store_rate_limit(resp)
   tryCatch(
     read_json(resp) %||% list(),
     error = \(e) unavailable("The Discogs API returned a response that could not be read.", e)
@@ -259,9 +246,10 @@ unavailable <- function(message, parent) {
 }
 
 dig_get <- function(path, query = list(), cache = TRUE, call = rlang::caller_env()) {
+  token <- auth_token(call)
   fetcher <- if (cache_on(call) && cache) cached_fetch(call) else fetch
   tryCatch(
-    fetcher(path, query, auth_token(call)),
+    fetcher(path, query, token),
     tidycrates_unavailable = \(e) {
       message <- e$message
       cli::cli_inform("{message}")
@@ -276,6 +264,7 @@ dig_get <- function(path, query = list(), cache = TRUE, call = rlang::caller_env
         c(
           "HTTP {status} {reason}.",
           i = if (!is.null(body)) "{body}",
+          i = if (status == 401) "Check the token set with {.fn dig_auth} or in {.envvar DISCOGS_TOKEN}.",
           i = "Request: {.path {request}}."
         ),
         class = "tidycrates_http_error",

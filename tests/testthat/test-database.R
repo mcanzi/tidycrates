@@ -1,5 +1,4 @@
 test_that("dig_release returns one row with nested tibbles", {
-  local_dig_state()
   local_fixtures()
   out <- dig_release(1001)
   expect_s3_class(out, "tbl_df")
@@ -17,31 +16,24 @@ test_that("dig_release returns one row with nested tibbles", {
 })
 
 test_that("dig_release fetches several releases", {
-  local_dig_state()
   local_fixtures()
   out <- dig_release(c(1001, 1001))
   expect_equal(nrow(out), 2)
 })
 
-test_that("dig_release stops on unknown releases and invalid IDs", {
-  local_dig_state()
+test_that("dig_release stops on unknown releases", {
   local_fixtures()
   expect_error(dig_release(1), class = "tidycrates_http_error")
-  expect_error(dig_release("abc"), "positive whole numbers")
-  expect_error(dig_release(-1), "positive whole numbers")
-  expect_error(dig_release(numeric()), "positive whole numbers")
 })
 
 test_that("dig_release returns NULL when the API cannot be reached", {
-  local_dig_state()
-  httr2::local_mocked_responses(list(discogs_response(list(), status = 503L)))
-  local_mocked_bindings(retry_backoff = \(attempt) 0)
+  local_dig_state(backoff = FALSE)
+  mock_down()
   expect_message(out <- dig_release(1001))
   expect_null(out)
 })
 
 test_that("dig_master returns the master release", {
-  local_dig_state()
   local_fixtures()
   out <- dig_master(2001)
   expect_equal(out$master_id, 2001L)
@@ -51,7 +43,6 @@ test_that("dig_master returns the master release", {
 })
 
 test_that("dig_artist returns the artist", {
-  local_dig_state()
   local_fixtures()
   out <- dig_artist(3001)
   expect_equal(out$name, "Juniper Static")
@@ -62,7 +53,6 @@ test_that("dig_artist returns the artist", {
 })
 
 test_that("dig_label returns the label", {
-  local_dig_state()
   local_fixtures()
   out <- dig_label(4001)
   expect_equal(out$name, "Fernhollow Records")
@@ -71,15 +61,11 @@ test_that("dig_label returns the label", {
 })
 
 test_that("IDs are checked", {
-  expect_error(dig_release(TRUE), "positive whole numbers")
-  expect_error(dig_release(factor("5")), "positive whole numbers")
-  expect_error(dig_release(Inf), "positive whole numbers")
-  expect_error(dig_release(1.5), "positive whole numbers")
-  expect_error(dig_release(c(1, NA)), "positive whole numbers")
-  expect_error(dig_release(3e9), "positive whole numbers")
+  wrong <- list(TRUE, factor("5"), Inf, 1.5, c(1, NA), 3e9, "0x1A", "1e3", "abc", -1, numeric())
+  for (id in wrong) {
+    expect_error(dig_release(id), "positive whole numbers")
+  }
   expect_equal(check_ids(c(" 12 ", "1000"), "r"), c("12", "1000"))
-  expect_error(dig_release("0x1A"), "positive whole numbers")
-  expect_error(dig_release("1e3"), "positive whole numbers")
 })
 
 test_that("codes copied from Discogs are accepted", {
@@ -98,14 +84,12 @@ test_that("codes copied from Discogs are accepted", {
 
 test_that("repeated IDs are fetched once and keep their order", {
   local_dig_state()
-  calls <- 0L
-  httr2::local_mocked_responses(function(req) {
-    calls <<- calls + 1L
+  seen <- record_requests(function(req) {
     id <- as.integer(basename(req$url))
     discogs_response(list(id = id, title = paste("Release", id)))
   })
   out <- dig_release(c(2, 1, 2))
-  expect_equal(calls, 2L)
+  expect_equal(seen$n, 2L)
   expect_equal(out$release_id, c(2L, 1L, 2L))
 })
 

@@ -1,11 +1,11 @@
 #' Set the 'Discogs' token
 #'
-#' Sets the personal access token used for requests in this session. With a
-#' token, 'Discogs' allows 60 requests a minute instead of 25,
-#' [dig_collection()] and [dig_wantlist()] can read your own collection and
-#' wantlist when they are private, and [dig_search()],
-#' [dig_price_suggestions()] and [dig_collection_value()] work. A token
-#' can be generated at <https://www.discogs.com/settings/developers>.
+#' Sets the personal access token used for requests in this session. Since
+#' 1 December 2026, 'Discogs' answers only requests that carry a token, so
+#' every function that sends requests needs one. A token can be generated
+#' at <https://www.discogs.com/settings/developers>. With the token of
+#' their owner, [dig_collection()] and [dig_wantlist()] can also read
+#' private collections and wantlists.
 #'
 #' If `dig_auth()` is never called, the `DISCOGS_TOKEN` environment
 #' variable is used. Storing the token in `.Renviron` keeps it out of your
@@ -13,8 +13,9 @@
 #'
 #' @param token A personal access token. By default the value of the
 #'   `DISCOGS_TOKEN` environment variable. An empty string removes the
-#'   token, so requests are made without one. Spaces at either end are
-#'   removed, and a token with spaces or line breaks inside is rejected.
+#'   token, so requests stop with an error until a token is set again.
+#'   Spaces at either end are removed, and a token with spaces or line
+#'   breaks inside is rejected.
 #'
 #' @return `TRUE` if a token is set and `FALSE` otherwise, invisibly.
 #'
@@ -24,24 +25,30 @@
 #' @export
 dig_auth <- function(token = Sys.getenv("DISCOGS_TOKEN")) {
   check_string(token)
-  token <- check_token_text(stringr::str_trim(token))
+  token <- clean_token(token)
   dig_env$token <- token
   dig_env$identity <- NULL
-  if (nzchar(token)) {
-    cli::cli_inform("Requests will be made with a token.")
-  } else {
-    cli::cli_inform("Requests will be made without a token.")
-  }
-  invisible(nzchar(token))
+  set <- nzchar(token)
+  cli::cli_inform(if (set) "Requests will be made with a token." else "No token is set, so requests will stop with an error.")
+  invisible(set)
 }
 
 auth_token <- function(call = rlang::caller_env()) {
-  token <- stringr::str_trim(dig_env$token %||% Sys.getenv("DISCOGS_TOKEN"))
-  token <- check_token_text(token, call = call)
-  if (nzchar(token)) token else NULL
+  token <- clean_token(dig_env$token %||% Sys.getenv("DISCOGS_TOKEN"), call = call)
+  if (!nzchar(token)) {
+    cli::cli_abort(
+      c(
+        "Requests to 'Discogs' need a personal access token.",
+        i = "Set one with {.fn dig_auth}, which reads the {.envvar DISCOGS_TOKEN} environment variable by default."
+      ),
+      call = call
+    )
+  }
+  token
 }
 
-check_token_text <- function(token, call = rlang::caller_env()) {
+clean_token <- function(token, call = rlang::caller_env()) {
+  token <- stringr::str_trim(token)
   if (stringr::str_detect(token, "[[:space:][:cntrl:]]")) {
     cli::cli_abort(
       c(

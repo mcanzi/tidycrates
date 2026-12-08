@@ -1,6 +1,6 @@
 #' List the collection of a user
 #'
-#' Lists the releases in the collection of a 'Discogs' user. Anyone can
+#' Lists the releases in the collection of a 'Discogs' user. Any token can
 #' read a public collection. A private collection can only be read with
 #' the token of its owner, see [dig_auth()]. Without a username, the
 #' collection of the token owner is listed.
@@ -19,9 +19,9 @@
 #' The folder names are read with one more request, as in
 #' [dig_collection_folders()]. Other users can only see folder `0`, so the
 #' names of other folders are `NA` without the token of the owner. The
-#' request is skipped without a token, and when the token owner is known
-#' from an earlier call to be someone else. If the folders cannot be read,
-#' a message says so and the names are `NA`.
+#' request is skipped when the token owner is known from an earlier call
+#' to be someone else. If the folders cannot be read, a message says so
+#' and the names are `NA`.
 #'
 #' @section Restricted Data:
 #' Collections, wantlists, usernames and marketplace data, such as prices
@@ -123,12 +123,8 @@ folder_names <- function(username, items, call = rlang::caller_env()) {
 }
 
 maybe_owner <- function(username, call) {
-  token <- auth_token(call)
-  if (is.null(token)) {
-    return(FALSE)
-  }
   identity <- dig_env$identity
-  if (!identical(identity$key, rlang::hash(token))) {
+  if (!identical(identity$key, rlang::hash(auth_token(call)))) {
     return(TRUE)
   }
   identical(stringr::str_to_lower(identity$username), stringr::str_to_lower(username))
@@ -178,8 +174,8 @@ grade <- function(x, levels) {
 
 #' List the wantlist of a user
 #'
-#' Lists the releases in the wantlist of a 'Discogs' user. Anyone can read
-#' a public wantlist. A private wantlist can only be read with the token of
+#' Lists the releases in the wantlist of a 'Discogs' user. Any token can
+#' read a public wantlist. A private wantlist can only be read with the token of
 #' its owner, see [dig_auth()]. Without a username, the wantlist of the
 #' token owner is listed. Wantlists are never cached, so changes show up
 #' at once.
@@ -265,9 +261,9 @@ read_folders <- function(username, call = rlang::caller_env()) {
 
 check_username <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
   if (is.null(x)) {
-    return(token_username(arg, call))
+    return(token_username(call))
   }
-  if (!rlang::is_string(x) || is.na(x) || !nzchar(stringr::str_trim(x))) {
+  if (!is_text(x, blank = FALSE)) {
     cli::cli_abort("{.arg {arg}} must be a single username or `NULL`.", call = call)
   }
   x <- stringr::str_trim(x)
@@ -277,18 +273,8 @@ check_username <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_e
   x
 }
 
-token_username <- function(arg, call) {
-  token <- auth_token(call)
-  if (is.null(token)) {
-    cli::cli_abort(
-      c(
-        "{.arg {arg}} is needed when no token is set.",
-        i = "Give a username, or set your token with {.fn dig_auth} to use your own."
-      ),
-      call = call
-    )
-  }
-  key <- rlang::hash(token)
+token_username <- function(call) {
+  key <- rlang::hash(auth_token(call))
   if (identical(dig_env$identity$key, key)) {
     return(dig_env$identity$username)
   }

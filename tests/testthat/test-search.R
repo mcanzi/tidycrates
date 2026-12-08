@@ -1,5 +1,4 @@
 test_that("dig_search returns releases, masters and artists", {
-  local_dig_state(token = "abc")
   local_fixtures()
   out <- dig_search("Juniper Static")
   expect_named(out, c(
@@ -21,51 +20,36 @@ test_that("dig_search returns releases, masters and artists", {
 })
 
 test_that("dig_search sends the query, the filters given and the settings", {
-  local_dig_state(token = "abc")
-  query <- NULL
-  httr2::local_mocked_responses(function(req) {
-    query <<- httr2::url_parse(req$url)$query
-    discogs_response(fixture("search-juniper"))
-  })
+  local_dig_state()
+  seen <- mock_fixture("search-juniper")
   dig_search("lantern", type = "release", artist = "Juniper Static", year = 1994,
              sort = "year", order = "asc", page = 2, per_page = 10)
   expect_equal(
-    query,
+    seen$queries[[1]],
     list(q = "lantern", artist = "Juniper Static", year = "1994", type = "release",
          sort = "year", sort_order = "asc", page = "2", per_page = "10")
   )
 })
 
 test_that("dig_search works with filters only", {
-  local_dig_state(token = "abc")
-  query <- NULL
-  httr2::local_mocked_responses(function(req) {
-    query <<- httr2::url_parse(req$url)$query
-    discogs_response(fixture("search-juniper"))
-  })
-  dig_search(catno = "FHR 007")
-  expect_equal(query$catno, "FHR 007")
-  expect_null(query$q)
-  expect_null(query$type)
-})
-
-test_that("dig_search needs a token", {
   local_dig_state()
-  expect_error(dig_search("lantern"), "personal access token")
+  seen <- mock_fixture("search-juniper")
+  dig_search(catno = "FHR 007")
+  expect_equal(seen$queries[[1]]$catno, "FHR 007")
+  expect_null(seen$queries[[1]]$q)
+  expect_null(seen$queries[[1]]$type)
 })
 
 test_that("dig_search checks its arguments", {
-  local_dig_state(token = "abc")
+  local_dig_state()
   expect_error(dig_search(), "query")
   expect_error(dig_search("lantern", type = "track"), "must be one of")
   expect_error(dig_search("lantern", sort = "rating"), "must be one of")
-  expect_error(dig_search(c("a", "b")), "single value")
   expect_error(dig_search(artist = ""), "artist")
   expect_error(dig_search("lantern", per_page = 101), "1 to 100")
 })
 
 test_that("search results are tallied by genre, label and format", {
-  local_dig_state(token = "abc")
   local_fixtures()
   out <- dig_search("Juniper Static")
   expect_equal(dig_tally(out, "genre")$n, c(2L, 2L))
@@ -74,7 +58,7 @@ test_that("search results are tallied by genre, label and format", {
 })
 
 test_that("broken search results give NA instead of errors", {
-  local_dig_state(token = "abc")
+  local_dig_state()
   httr2::local_mocked_responses(list(
     discogs_response(list(results = list(list(id = 1, year = "", label = list(), master_id = 0, uri = NULL)))),
     discogs_response(list(pagination = list(pages = 1), results = setNames(list(), character()))),
@@ -93,20 +77,8 @@ test_that("broken search results give NA instead of errors", {
   expect_equal(nrow(dig_search("x")), 0)
 })
 
-test_that("plots of search results with artists or labels count results", {
-  skip_if_not_installed("ggplot2")
-  local_dig_state(token = "abc")
-  local_fixtures()
-  out <- dig_search("Juniper Static")
-  labs <- ggplot2::get_labs(dig_plot(out, "genre"))
-  expect_equal(labs$title, "Results by genre")
-  expect_equal(labs$subtitle, "3 results. A result can have more than one genre.")
-  releases <- ggplot2::get_labs(dig_plot(out[out$type == "release", ], "genre"))
-  expect_equal(releases$title, "Releases by genre")
-})
-
 test_that("a wrong filter gives a plain error", {
-  local_dig_state("abc")
+  local_dig_state()
   err <- expect_error(dig_search(year = Inf), "`year` must be a single value")
   expect_no_match(conditionMessage(err), "In index")
   err <- expect_error(dig_search(c("a", "b")), "`query` must be a single value")

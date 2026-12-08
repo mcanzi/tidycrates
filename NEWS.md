@@ -1,3 +1,20 @@
+# tidycrates 0.4.0
+
+* Since 1 December 2026, 'Discogs' answers requests without a personal
+  access token with HTTP 401. Every function that sends requests now needs
+  a token, set with `dig_auth()` or in `DISCOGS_TOKEN`, and stops with an
+  error before sending a request when none is set. The token is checked
+  once for every request, instead of in `dig_search()`,
+  `dig_price_suggestions()` and `dig_collection_value()` only.
+* An HTTP 401 error says to check the token.
+* Requests without a token are no longer counted apart, at 25 a minute.
+  `dig_rate_limit()` no longer has the `authenticated` column.
+* The package help gives the address of the API as code instead of a link,
+  because it answers link checks with HTTP 401.
+* The help of `dig_label_releases()` lists its columns.
+* The checks of text arguments, the plot themes and the readers of the
+  database functions share their code. Their outputs are unchanged.
+
 # tidycrates 0.3.0
 
 * `dig_collection()` returns the folder name of each copy in a `folder`
@@ -26,8 +43,8 @@
   purrr or dplyr context around it.
 * The option `tidycrates.cache` must be `TRUE` or `FALSE`. Other values,
   such as `"yes"`, used to turn the cache off without saying so.
-* The readers, the rate limit messages and the plots share their code
-  instead of repeating it. Their outputs are unchanged.
+* The readers, the rate limit messages and the plots share their code. Their
+  outputs are unchanged.
 * The pkgdown site takes its theme from the stylesheet of mcanzi.de,
   `https://mcanzi.de/css/pkgdown.css`, instead of keeping its own. Its
   web app manifest gives the package name and finds its icons. The
@@ -77,7 +94,7 @@
 
 First release.
 
-* Core request layer with token authentication, a custom user agent,
+* A request layer with token authentication, a custom user agent,
   throttling to the 'Discogs' rate limit, retries after HTTP 429,
   pagination and optional caching.
 * `dig_release()`, `dig_master()`, `dig_artist()` and `dig_label()` read

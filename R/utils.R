@@ -1,8 +1,12 @@
 #' @importFrom rlang %||% .data
 NULL
 
+is_text <- function(x, blank = TRUE) {
+  rlang::is_string(x) && !is.na(x) && (blank || nzchar(stringr::str_trim(x)))
+}
+
 check_string <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
-  if (!rlang::is_string(x) || is.na(x)) {
+  if (!is_text(x)) {
     cli::cli_abort("{.arg {arg}} must be a single string.", call = call)
   }
   invisible(x)
@@ -80,8 +84,7 @@ check_page <- function(page, per_page, all, call = rlang::caller_env()) {
 }
 
 check_filter <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
-  valid <- is.null(x) || (is.character(x) && length(x) == 1 && !is.na(x) && nzchar(stringr::str_trim(x))) ||
-    (is.numeric(x) && length(x) == 1 && is.finite(x))
+  valid <- is.null(x) || is_text(x, blank = FALSE) || (is.numeric(x) && length(x) == 1 && is.finite(x))
   if (!valid) {
     cli::cli_abort("{.arg {arg}} must be a single value or `NULL`.", call = call)
   }
@@ -118,6 +121,10 @@ map_requests <- function(.x, .f, .progress = FALSE) {
     purrr::map(.x, .f),
     purrr_error_indexed = \(e) rlang::cnd_signal(e$parent)
   )
+}
+
+has_column <- function(x, column) {
+  column %in% names(x)
 }
 
 as_items <- function(x) {

@@ -18,8 +18,8 @@ release without suggestions has no rows.
 }
 \description{
 Gets the prices 'Discogs' suggests for releases in each condition, from
-Mint to Poor. Price suggestions need a token, see \code{\link[=dig_auth]{dig_auth()}}, and the
-seller settings of the account must be filled in on 'Discogs'.
+Mint to Poor. The seller settings of the account that owns the token
+must be filled in on 'Discogs'.
 }
 \details{
 The prices are in the selling currency of your account. They are never

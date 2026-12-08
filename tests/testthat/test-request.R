@@ -1,34 +1,54 @@
-test_that("requests carry the user agent, query and token", {
+send_requests <- function(n) {
+  for (i in seq_len(n)) dig_get("releases/1")
+}
+
+send_burst <- function(clock, second) {
+  clock$time <- 50
+  send_requests(30)
+  clock$time <- second
+  send_requests(34)
+}
+
+mock_offline <- function(env = parent.frame()) {
+  httr2::local_mocked_responses(\(req) rlang::abort("Could not resolve host", class = "httr2_failure"), env = env)
+}
+
+mock_slow <- function(clock, env = parent.frame()) {
+  sent <- rlang::env(times = numeric())
+  httr2::local_mocked_responses(
+    function(req) {
+      sent$times <- c(sent$times, clock$time)
+      clock$time <- clock$time + 0.4
+      discogs_response(list(id = 1L))
+    },
+    env = env
+  )
+  sent
+}
+
+test_that("requests carry the user agent, query, token and timeout", {
   local_dig_state()
   req <- dig_request("database/search", list(q = "Kaos", type = NULL), token = "abc")
+  expect_equal(req$options$timeout_ms, 60000)
   expect_equal(req$url, "https://api.discogs.com/database/search?q=Kaos")
   headers <- httr2::req_get_headers(req, "reveal")
   expect_equal(headers$Authorization, "Discogs token=abc")
   expect_equal(req$options$useragent, user_agent())
 })
 
-test_that("requests without a token send no authorization header", {
-  local_dig_state()
-  req <- dig_request("releases/1", token = NULL)
-  expect_null(httr2::req_get_headers(req)$Authorization)
-})
-
 test_that("requests are sent at once while Discogs' tally has room", {
   clock <- local_dig_state()
-  httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L)))
-  for (i in 1:24) dig_get("releases/1")
+  mock_ok()
+  send_requests(59)
   expect_equal(clock$time, 0)
-  expect_message(dig_get("releases/1"), "Waiting 63 seconds for the 'Discogs' rate limit.", fixed = TRUE)
-  expect_equal(clock$time, 62.5)
+  expect_message(dig_get("releases/1"), "Waiting 62 seconds for the 'Discogs' rate limit.", fixed = TRUE)
+  expect_equal(clock$time, 60 + 60 / 59, tolerance = 1e-8)
 })
 
 test_that("requests of the previous minute fade out over the next one", {
   clock <- local_dig_state()
-  httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L)))
-  clock$time <- 50
-  for (i in 1:20) dig_get("releases/1")
-  clock$time <- 70
-  for (i in 1:7) dig_get("releases/1")
+  mock_ok()
+  send_burst(clock, 70)
   expect_equal(clock$time, 70)
   expect_message(dig_get("releases/1"), "Waiting 2 seconds", fixed = TRUE)
   expect_equal(clock$time, 72)
@@ -36,33 +56,27 @@ test_that("requests of the previous minute fade out over the next one", {
 
 test_that("waits under a second give no message", {
   clock <- local_dig_state()
-  httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L)))
-  clock$time <- 50
-  for (i in 1:20) dig_get("releases/1")
-  clock$time <- 71.5
-  for (i in 1:7) dig_get("releases/1")
+  mock_ok()
+  send_burst(clock, 71.5)
   expect_no_message(dig_get("releases/1"))
   expect_equal(clock$pauses, 0.5, tolerance = 1e-8)
 })
 
 test_that("the cap is two under the limit, which Discogs' header can change", {
   local_dig_state()
-  expect_equal(request_cap(NULL), 23)
-  expect_equal(request_cap("abc"), 58)
-  dig_env$token <- "abc"
+  expect_equal(request_cap(), 58)
   httr2::local_mocked_responses(list(
     discogs_response(list(id = 1L), used = 0L, limit = 40L),
     discogs_response(list(id = 2L), used = 1L, limit = 2L)
   ))
   dig_get("releases/1")
-  expect_equal(request_cap("abc"), 38)
-  expect_equal(request_cap(NULL), 23)
+  expect_equal(request_cap(), 38)
   dig_get("releases/2")
-  expect_equal(request_cap("abc"), 38)
+  expect_equal(request_cap(), 38)
 })
 
 test_that("a higher count from Discogs is added to the tally", {
-  clock <- local_dig_state(token = "abc")
+  local_dig_state()
   first <- TRUE
   httr2::local_mocked_responses(function(req) {
     used <- if (first) 50L
@@ -70,22 +84,22 @@ test_that("a higher count from Discogs is added to the tally", {
     discogs_response(list(id = 1L), used = used)
   })
   dig_get("releases/1")
-  expect_length(logged_requests("abc"), 51)
+  expect_length(logged_requests(), 51)
   for (i in 1:8) expect_no_message(dig_get("releases/1"))
   expect_message(dig_get("releases/1"), "Waiting 62 seconds", fixed = TRUE)
 })
 
 test_that("a lower count from Discogs leaves the tally as it is", {
-  local_dig_state(token = "abc")
+  local_dig_state()
   httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L), used = 0L))
-  for (i in 1:5) dig_get("releases/1")
-  expect_length(logged_requests("abc"), 5)
+  send_requests(5)
+  expect_length(logged_requests(), 5)
 })
 
 test_that("an HTTP 429 waits until Discogs' tally has room", {
   clock <- local_dig_state()
   responses <- list(
-    discogs_response(list(message = "Too many requests."), status = 429L, used = 25L, limit = 25L),
+    discogs_response(list(message = "Too many requests."), status = 429L, used = 60L, limit = 60L),
     discogs_response(list(id = 1L))
   )
   httr2::local_mocked_responses(responses)
@@ -93,64 +107,46 @@ test_that("an HTTP 429 waits until Discogs' tally has room", {
   expect_equal(out, list(id = 1L))
   expect_length(msgs, 2)
   expect_match(msgs[1], "Retrying in 10 seconds after HTTP 429.", fixed = TRUE)
-  expect_match(msgs[2], "Waiting 57 seconds for the 'Discogs' rate limit.", fixed = TRUE)
-  expect_equal(clock$time, 60 + 60 * 3 / 26, tolerance = 1e-8)
+  expect_match(msgs[2], "Waiting 53 seconds for the 'Discogs' rate limit.", fixed = TRUE)
+  expect_equal(clock$time, 60 + 60 * 3 / 61, tolerance = 1e-8)
 })
 
 test_that("Discogs' count never goes over the cap in long batches started at any second", {
   for (start in c(0, 17, 42)) {
-    clock <- local_dig_state(token = "abc")
-    sent <- numeric()
-    httr2::local_mocked_responses(function(req) {
-      sent <<- c(sent, clock$time)
-      clock$time <- clock$time + 0.4
-      discogs_response(list(id = 1L))
-    })
+    clock <- local_dig_state()
+    sent <- mock_slow(clock)
     clock$time <- start
-    suppressMessages(for (i in 1:300) dig_get("releases/1"))
-    counts <- purrr::map_dbl(sent, \(at) discogs_count(sent, at))
+    suppressMessages(send_requests(300))
+    counts <- purrr::map_dbl(sent$times, \(at) discogs_count(sent$times, at))
     expect_lte(max(counts), 58 + 1e-9)
-    expect_lt(max(sent) - start, 320)
+    expect_lt(max(sent$times) - start, 320)
   }
 })
 
 test_that("a small batch right after another waits only as long as needed", {
-  clock <- local_dig_state(token = "abc")
-  httr2::local_mocked_responses(function(req) {
-    clock$time <- clock$time + 0.4
-    discogs_response(list(id = 1L))
-  })
-  clock$time <- 30
-  for (i in 1:46) dig_get("releases/1")
-  expect_equal(clock$time, 30 + 46 * 0.4, tolerance = 1e-8)
-  suppressMessages(for (i in 1:46) dig_get("releases/1"))
-  expect_lt(clock$time - 30, 101)
-})
-
-test_that("the tallies with and without a token are kept apart", {
   clock <- local_dig_state()
-  httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L)))
-  for (i in 1:24) dig_get("releases/1")
-  dig_env$token <- "abc"
-  for (i in 1:59) dig_get("releases/1")
-  expect_equal(clock$time, 0)
+  mock_slow(clock)
+  clock$time <- 30
+  send_requests(46)
+  expect_equal(clock$time, 30 + 46 * 0.4, tolerance = 1e-8)
+  suppressMessages(send_requests(46))
+  expect_lt(clock$time - 30, 101)
 })
 
 test_that("the log keeps the current and the previous minute only", {
   clock <- local_dig_state()
-  httr2::local_mocked_responses(function(req) discogs_response(list(id = 1L)))
+  mock_ok()
   dig_get("releases/1")
   clock$time <- 65
   dig_get("releases/1")
-  expect_length(logged_requests(NULL), 2)
+  expect_length(logged_requests(), 2)
   clock$time <- 125
-  expect_length(logged_requests(NULL), 1)
+  expect_length(logged_requests(), 1)
 })
 
 test_that("a rate limit that is still exceeded gives a message and returns NULL", {
-  local_dig_state()
+  local_dig_state(backoff = FALSE)
   httr2::local_mocked_responses(function(req) discogs_response(list(message = "Too many requests."), status = 429L))
-  local_mocked_bindings(retry_backoff = \(attempt) 0)
   expect_message(out <- dig_get("releases/1"), "rate limit")
   expect_null(out)
 })
@@ -182,24 +178,18 @@ test_that("server errors give a message and return NULL", {
 
 test_that("connection failures give a message and return NULL", {
   local_dig_state()
-  httr2::local_mocked_responses(function(req) {
-    rlang::abort("Could not resolve host", class = "httr2_failure")
-  })
+  mock_offline()
   expect_message(out <- dig_get("releases/1"), "internet connection")
   expect_null(out)
 })
 
 test_that("requests are retried with a capped backoff", {
   clock <- local_dig_state()
-  tries <- 0
-  httr2::local_mocked_responses(function(req) {
-    tries <<- tries + 1
-    discogs_response(list(), status = 503L)
-  })
+  seen <- record_requests(\(req) discogs_response(list(), status = 503L))
   msgs <- testthat::capture_messages(dig_get("releases/1"))
   expect_match(msgs[1:3], "Retrying in (10|20|40) seconds after HTTP 503.")
   expect_match(msgs[4], "not available")
-  expect_equal(tries, 4)
+  expect_equal(seen$n, 4L)
   expect_equal(clock$pauses, c(10, 20, 40))
   expect_equal(retry_backoff(1), 10)
   expect_equal(sum(purrr::map_dbl(1:3, retry_backoff)), 70)
@@ -216,32 +206,21 @@ test_that("retries wait as long as Retry-After asks and count towards the window
   expect_message(out <- dig_get("releases/1"), "Retrying in 7 seconds after HTTP 429.", fixed = TRUE)
   expect_equal(out, list(id = 1L))
   expect_equal(clock$pauses, 7)
-  expect_length(logged_requests(NULL), 2)
+  expect_length(logged_requests(), 2)
 })
 
 test_that("client errors other than 429 are not retried", {
   local_dig_state()
-  tries <- 0
-  httr2::local_mocked_responses(function(req) {
-    tries <<- tries + 1
-    discogs_response(list(message = "Not found."), status = 404L)
-  })
+  seen <- record_requests(\(req) discogs_response(list(message = "Not found."), status = 404L))
   expect_error(dig_get("releases/1"), class = "tidycrates_http_error")
-  expect_equal(tries, 1)
+  expect_equal(seen$n, 1L)
 })
 
 test_that("failed connections count towards the window", {
   local_dig_state()
-  httr2::local_mocked_responses(function(req) {
-    rlang::abort("Could not resolve host", class = "httr2_failure")
-  })
+  mock_offline()
   expect_message(dig_get("releases/1"))
-  expect_length(logged_requests(NULL), 1)
-})
-
-test_that("requests time out", {
-  local_dig_state()
-  expect_equal(dig_request("releases/1", token = NULL)$options$timeout_ms, 60000)
+  expect_length(logged_requests(), 1)
 })
 
 test_that("responses that are not JSON give a message and return NULL", {
@@ -278,9 +257,7 @@ test_that("server messages with braces or other types are shown as text", {
 
 test_that("the offline message leaves out the internal cause", {
   local_dig_state()
-  httr2::local_mocked_responses(function(req) {
-    rlang::abort("Could not resolve host", class = "httr2_failure")
-  })
+  mock_offline()
   msg <- expect_message(dig_get("releases/1"), "internet connection")
   expect_no_match(conditionMessage(msg), "resolve host")
 })

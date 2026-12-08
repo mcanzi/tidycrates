@@ -33,14 +33,19 @@ test_that("seconds are formatted for the progress bar", {
   expect_equal(format_seconds(3725), "1h 2m")
 })
 
-test_that("waits during a progress bar count down in the bar", {
-  clock <- local_dig_state(token = "abc")
-  clock$time <- 30
-  dig_env$requests_token <- rep(0, 59)
+fetch_with_bar <- function() {
   statuses <- character()
   local_mocked_bindings(show_progress = \(bar, status) statuses <<- c(statuses, status))
-  httr2::local_mocked_responses(\(req) discogs_response(list(id = 1L)))
   expect_no_message(map_requests(1:2, \(i) dig_get(paste0("releases/", i)), .progress = "Fetching"))
+  statuses
+}
+
+test_that("waits during a progress bar count down in the bar", {
+  clock <- local_dig_state()
+  clock$time <- 30
+  dig_env$requests <- rep(0, 59)
+  mock_ok()
+  statuses <- fetch_with_bar()
   expect_equal(statuses[1], "ETA: 33s, rate limit wait 32s")
   expect_match(statuses[32], "rate limit wait 1s", fixed = TRUE)
   expect_equal(sum(clock$pauses[1:32]), 30 + 60 * (1 - 58 / 59), tolerance = 1e-8)
@@ -48,15 +53,13 @@ test_that("waits during a progress bar count down in the bar", {
 })
 
 test_that("retries during a progress bar count down in the bar", {
-  local_dig_state(token = "abc")
-  statuses <- character()
-  local_mocked_bindings(show_progress = \(bar, status) statuses <<- c(statuses, status))
+  local_dig_state()
   httr2::local_mocked_responses(list(
     discogs_response(list(message = "Too many requests."), status = 429L),
     discogs_response(list(id = 1L)),
     discogs_response(list(id = 2L))
   ))
-  expect_no_message(map_requests(1:2, \(i) dig_get(paste0("releases/", i)), .progress = "Fetching"))
+  statuses <- fetch_with_bar()
   expect_match(statuses[1], "HTTP 429, retry in 10s", fixed = TRUE)
   expect_match(statuses[10], "HTTP 429, retry in 1s", fixed = TRUE)
 })

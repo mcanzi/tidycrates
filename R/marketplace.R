@@ -1,18 +1,17 @@
 #' Get marketplace statistics
 #'
 #' Gets the lowest price and the number of copies for sale of releases in
-#' the 'Discogs' marketplace. A token is not needed.
+#' the 'Discogs' marketplace.
 #'
-#' Prices change quickly, so these requests are never cached. Without a
-#' token and without `currency`, prices are in US dollars. With a token,
-#' they are in the buyer currency of your account.
+#' Prices change quickly, so these requests are never cached. Without
+#' `currency`, prices are in the buyer currency of your account.
 #'
 #' @inheritSection dig_collection Restricted Data
 #' @param id One or more release IDs, as numbers or as codes copied from
 #'   'Discogs' such as `"r249504"` or `"[r249504]"`.
 #' @param currency The currency of the prices, one of `"USD"`, `"GBP"`,
 #'   `"EUR"`, `"CAD"`, `"AUD"`, `"JPY"`, `"CHF"`, `"MXN"`, `"BRL"`, `"NZD"`,
-#'   `"SEK"` or `"ZAR"`, or `NULL` for the default.
+#'   `"SEK"` or `"ZAR"`, or `NULL` for the currency of your account.
 #'
 #' @return A tibble with one row per release, or `NULL` invisibly if the API
 #'   cannot be reached. The columns are `release_id`, `lowest_price`,
@@ -37,8 +36,8 @@ dig_price_stats <- function(id, currency = NULL) {
 #' Get price suggestions
 #'
 #' Gets the prices 'Discogs' suggests for releases in each condition, from
-#' Mint to Poor. Price suggestions need a token, see [dig_auth()], and the
-#' seller settings of the account must be filled in on 'Discogs'.
+#' Mint to Poor. The seller settings of the account that owns the token
+#' must be filled in on 'Discogs'.
 #'
 #' The prices are in the selling currency of your account. They are never
 #' cached, because they change quickly.
@@ -57,7 +56,6 @@ dig_price_stats <- function(id, currency = NULL) {
 #' @export
 dig_price_suggestions <- function(id) {
   ids <- check_ids(id, "r")
-  check_token()
   fetch_rows(ids, "marketplace/price_suggestions", parse_price_suggestions, cache = FALSE)
 }
 
@@ -85,7 +83,6 @@ dig_price_suggestions <- function(id) {
 #'
 #' @export
 dig_collection_value <- function(username = NULL) {
-  check_token()
   name <- check_username(username)
   if (is.null(name)) {
     return(invisible(NULL))
@@ -116,21 +113,11 @@ check_currency <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_e
   if (is.null(x)) {
     return(NULL)
   }
-  code <- if (rlang::is_string(x) && !is.na(x)) stringr::str_to_upper(stringr::str_trim(x)) else NA_character_
+  code <- if (is_text(x)) stringr::str_to_upper(stringr::str_trim(x)) else NA_character_
   if (!code %in% currencies) {
     cli::cli_abort("{.arg {arg}} must be one of {.or {.val {currencies}}}, or `NULL`.", call = call)
   }
   code
-}
-
-check_token <- function(call = rlang::caller_env()) {
-  if (is.null(auth_token())) {
-    cli::cli_abort(
-      c("This needs a personal access token.", i = "Set one with {.fn dig_auth}."),
-      call = call
-    )
-  }
-  invisible()
 }
 
 parse_price_stats <- function(body, id) {

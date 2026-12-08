@@ -7,18 +7,17 @@
 dig_rate_limit()
 }
 \value{
-A tibble with one row and the columns \code{limit}, \code{used},
-\code{remaining} and \code{authenticated}, or \code{NULL} invisibly if the API cannot
-be reached.
+A tibble with one row and the columns \code{limit}, \code{used} and
+\code{remaining}, or \code{NULL} invisibly if the API cannot be reached.
 }
 \description{
 Asks 'Discogs' how many requests are left in the current window. The
 check is a request itself and counts towards the limit.
 }
 \details{
-'Discogs' allows 60 requests a minute with a token and 25 without. Its
-documentation describes a moving average over a 60 second window. In
-tests made for tidycrates, the count followed clock minutes and was
+'Discogs' allows 60 requests a minute. Its documentation describes a
+moving average over a 60 second window. In tests made for tidycrates,
+the count followed clock minutes and was
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{current + previous * (1 - seconds / 60)
 }\if{html}{\out{</div>}}
@@ -30,9 +29,9 @@ next, and a burst counts for up to two minutes. Refused requests were
 counted too.
 
 tidycrates keeps the same count of its own requests. A request is sent
-at once while the count is 58 or less with a token, or 23 or less
-without, so up to 59 or 24 requests go out in a minute. Later requests
-wait until the count has room again, and no longer. If the response
+at once while the count is 58 or less, so up to 59 requests go out in a
+minute. Later requests wait until the count has room again, and no
+longer. If the response
 headers give another limit, the count may reach two below it. If
 'Discogs' reports a higher count, for example because other
 applications use the same token, the difference is added. Requests are

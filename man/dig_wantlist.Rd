@@ -38,8 +38,8 @@ list columns, \code{master_id}, \code{rating} and \code{date_added}. \code{ratin
 if the user gave none.
 }
 \description{
-Lists the releases in the wantlist of a 'Discogs' user. Anyone can read
-a public wantlist. A private wantlist can only be read with the token of
+Lists the releases in the wantlist of a 'Discogs' user. Any token can
+read a public wantlist. A private wantlist can only be read with the token of
 its owner, see \code{\link[=dig_auth]{dig_auth()}}. Without a username, the wantlist of the
 token owner is listed. Wantlists are never cached, so changes show up
 at once.

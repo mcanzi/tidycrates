@@ -1,7 +1,7 @@
 Package: tidycrates
 Type: Package
 Title: Tidy Data from the 'Discogs' API
-Version: 0.3.0
+Version: 0.4.0
 Authors@R:
     person("Massimiliano", "Canzi", , "massimiliano.canzi@uni-konstanz.de", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-6124-0321"))
@@ -14,11 +14,10 @@ Description: Sends requests to the 'Discogs' application programming
     user can be listed, tallied and plotted, and marketplace statistics,
     price suggestions and collection values can be read. Tracklists,
     credits, formats, identifiers and companies of releases can be
-    unnested into one row per item. Requests can be made with a personal
-    access token or without one. They stay within the rate limit of the
-    API and are retried when the limit is exceeded.
-    Responses can be cached for the session, and paginated results can be
-    fetched in full.
+    unnested into one row per item. Requests need a personal access token.
+    They stay within the rate limit of the API and are retried when the
+    limit is exceeded. Responses can be cached for the session, and
+    paginated results can be fetched in full.
 License: MIT + file LICENSE
 URL: https://github.com/mcanzi/tidycrates, https://mcanzi.de/tidycrates/
 BugReports: https://github.com/mcanzi/tidycrates/issues

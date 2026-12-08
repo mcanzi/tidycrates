@@ -1,24 +1,16 @@
 test_that("cached responses are not requested again", {
-  skip_if_not_installed("memoise")
-  skip_if_not_installed("cachem")
   local_dig_state()
-  withr::local_options(tidycrates.cache = TRUE)
-  calls <- 0L
-  httr2::local_mocked_responses(function(req) {
-    calls <<- calls + 1L
-    discogs_response(list(id = 1L))
-  })
+  local_cache()
+  seen <- mock_ok()
   dig_get("releases/1")
   dig_get("releases/1")
   dig_get("releases/1", cache = FALSE)
-  expect_equal(calls, 2L)
+  expect_equal(seen$n, 2L)
 })
 
 test_that("errors are not cached", {
-  skip_if_not_installed("memoise")
-  skip_if_not_installed("cachem")
   local_dig_state()
-  withr::local_options(tidycrates.cache = TRUE)
+  local_cache()
   responses <- list(discogs_response(list(), status = 500L), discogs_response(list(id = 1L)))
   httr2::local_mocked_responses(responses)
   expect_message(dig_get("releases/2"))
@@ -36,26 +28,30 @@ test_that("the cache age is checked and capped at six hours", {
 })
 
 test_that("changing the cache age starts a new cache", {
-  skip_if_not_installed("memoise")
-  skip_if_not_installed("cachem")
   local_dig_state()
-  withr::local_options(tidycrates.cache = TRUE, tidycrates.cache_age = 100)
-  calls <- 0L
-  httr2::local_mocked_responses(function(req) {
-    calls <<- calls + 1L
-    discogs_response(list(id = 1L))
-  })
+  local_cache()
+  withr::local_options(tidycrates.cache_age = 100)
+  seen <- mock_ok()
   dig_get("releases/1")
-  options(tidycrates.cache_age = 200)
+  withr::local_options(tidycrates.cache_age = 200)
   dig_get("releases/1")
-  expect_equal(calls, 2L)
+  expect_equal(seen$n, 2L)
+})
+
+test_that("dig_cache_clear empties the cache", {
+  local_dig_state()
+  local_cache()
+  seen <- mock_ok()
+  dig_get("releases/1")
+  dig_cache_clear()
+  dig_get("releases/1")
+  expect_equal(seen$n, 2L)
 })
 
 test_that("the cache option must be TRUE or FALSE", {
-  local_dig_state()
   local_fixtures()
-  withr::local_options(tidycrates.cache = "yes")
-  expect_error(dig_release(1001), "tidycrates.cache.*must be `TRUE` or `FALSE`")
-  withr::local_options(tidycrates.cache = NA)
-  expect_error(dig_release(1001), "tidycrates.cache.*must be `TRUE` or `FALSE`")
+  for (value in list("yes", NA)) {
+    withr::local_options(tidycrates.cache = value)
+    expect_error(dig_release(1001), "tidycrates.cache.*must be `TRUE` or `FALSE`")
+  }
 })

@@ -75,7 +75,7 @@ unnest_column <- function(x, column, call = rlang::caller_env()) {
     }
   }
   id <- intersect(c("release_id", "master_id"), names(x))[1]
-  if (is.na(id) || !column %in% names(x)) {
+  if (is.na(id) || !has_column(x, column)) {
     cli::cli_abort(
       "{.arg x} must be the output of {.fn dig_release} or a vector of release IDs.",
       call = call

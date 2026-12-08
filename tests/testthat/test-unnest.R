@@ -1,5 +1,4 @@
 test_that("the helpers unnest a release", {
-  local_dig_state()
   local_fixtures()
   release <- dig_release(1001)
   tracks <- dig_tracklist(release)
@@ -21,13 +20,11 @@ test_that("the helpers unnest a release", {
 })
 
 test_that("the helpers accept release IDs", {
-  local_dig_state()
   local_fixtures()
   expect_equal(nrow(dig_tracklist(1001)), 2)
 })
 
 test_that("dig_tracklist accepts master releases", {
-  local_dig_state()
   local_fixtures()
   tracks <- dig_tracklist(dig_master(2001))
   expect_equal(names(tracks)[1], "master_id")

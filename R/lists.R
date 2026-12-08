@@ -67,7 +67,8 @@ dig_artist_releases <- function(id, sort = c("year", "title", "format"),
 #'   such as `"l1"` or `"[l1]"`.
 #'
 #' @return A tibble with one row per release, or `NULL` invisibly if the API
-#'   cannot be reached.
+#'   cannot be reached. The columns are `release_id`, `title`, `artist`,
+#'   `catno`, `format`, `year` and `status`. `year` is `NA` if it is unknown.
 #'
 #' @examplesIf interactive()
 #' dig_label_releases(1)

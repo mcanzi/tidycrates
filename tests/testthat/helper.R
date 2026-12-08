@@ -1,14 +1,10 @@
-local_dig_state <- function(token = "", env = parent.frame()) {
-  old <- as.list(dig_env)
-  rm(list = ls(dig_env), envir = dig_env)
-  dig_env$token <- token
-  withr::defer(
-    {
-      rm(list = ls(dig_env), envir = dig_env)
-      list2env(old, dig_env)
-    },
-    envir = env
-  )
+local_dig_state <- function(token = "abc", backoff = TRUE, env = parent.frame()) {
+  reset <- function(values) {
+    rm(list = ls(dig_env), envir = dig_env)
+    list2env(values, dig_env)
+  }
+  withr::defer(reset(as.list(dig_env)), envir = env)
+  reset(list(token = token))
   withr::local_options(tidycrates.cache = FALSE, .local_envir = env)
   clock <- rlang::env(time = 0, pauses = numeric())
   local_mocked_bindings(
@@ -19,7 +15,59 @@ local_dig_state <- function(token = "", env = parent.frame()) {
     },
     .env = env
   )
+  if (!backoff) {
+    local_mocked_bindings(retry_backoff = \(attempt) 0, .env = env)
+  }
   invisible(clock)
+}
+
+local_cache <- function(env = parent.frame()) {
+  skip_if_not_installed("memoise")
+  skip_if_not_installed("cachem")
+  withr::local_options(tidycrates.cache = TRUE, .local_envir = env)
+}
+
+record_requests <- function(response, env = parent.frame()) {
+  seen <- rlang::env(n = 0L, paths = character(), queries = list())
+  httr2::local_mocked_responses(
+    function(req) {
+      url <- httr2::url_parse(req$url)
+      seen$n <- seen$n + 1L
+      seen$paths <- c(seen$paths, url$path)
+      seen$queries <- c(seen$queries, list(url$query))
+      response(req)
+    },
+    env = env
+  )
+  seen
+}
+
+mock_ok <- function(env = parent.frame()) {
+  record_requests(\(req) discogs_response(list(id = 1L)), env)
+}
+
+mock_down <- function(env = parent.frame()) {
+  record_requests(\(req) discogs_response(list(), status = 503L), env)
+}
+
+mock_fixture <- function(name, env = parent.frame()) {
+  record_requests(\(req) raw_response(name), env)
+}
+
+mock_collection <- function(releases = fixture("collection-example"), fields = NULL, folders = NULL,
+                            env = parent.frame()) {
+  record_requests(
+    function(req) {
+      if (stringr::str_ends(req_path(req), "/fields") && !is.null(fields)) {
+        return(fields)
+      }
+      if (stringr::str_ends(req_path(req), "/folders") && !is.null(folders)) {
+        return(folders)
+      }
+      discogs_response(releases)
+    },
+    env
+  )
 }
 
 rate_headers <- function(used, limit) {
@@ -64,6 +112,7 @@ fixture <- function(name) {
 }
 
 local_fixtures <- function(env = parent.frame()) {
+  local_dig_state(env = env)
   routes <- c(
     "releases/1001$" = "release-1001",
     "masters/2001$" = "master-2001",
@@ -85,15 +134,35 @@ local_fixtures <- function(env = parent.frame()) {
     "oauth/identity$" = "identity-example",
     "database/search$" = "search-juniper"
   )
-  httr2::local_mocked_responses(
+  record_requests(
     function(req) {
-      path <- httr2::url_parse(req$url)$path
-      hit <- names(routes)[stringr::str_detect(path, names(routes))]
+      hit <- names(routes)[stringr::str_detect(req_path(req), names(routes))]
       if (length(hit) == 0) {
         return(discogs_response(list(message = "Not found."), status = 404L))
       }
       raw_response(routes[[hit[1]]])
     },
-    env = env
+    env
+  )
+}
+
+req_path <- function(req) {
+  httr2::url_parse(req$url)$path
+}
+
+shelf <- function() {
+  tibble::tibble(
+    release_id = c(1L, 1L, 2L, 3L, 4L),
+    instance_id = 11:15,
+    artist = c("A", "A", "B", "C", NA),
+    year = c(1987L, 1987L, 1995L, 1999L, NA),
+    label = c("Fernhollow", "Fernhollow", "Mossbank; Tidewater", "Other", ""),
+    format = c("Vinyl", "Vinyl", "CD", "Vinyl; CD", "File"),
+    genres = list(c("Pop", "Electronic"), c("Pop", "Electronic"), "Electronic", character(), "Jazz"),
+    styles = list("Euro-Disco", "Euro-Disco", character(), character(), character()),
+    date_added = as.POSIXct(
+      c("2024-01-05 10:00", "2024-01-30 23:59", "2024-03-01 00:00", "2024-03-15 12:00", "2025-02-01 08:00"),
+      tz = "UTC"
+    )
   )
 }

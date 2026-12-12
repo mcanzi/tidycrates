@@ -16,11 +16,11 @@ with `all = TRUE`, and responses can be cached for the session.
 
 ## Installation
 
-tidycrates is not on CRAN yet. Install it from R-universe:
+Install tidycrates from CRAN:
 
 ``` r
 
-install.packages("tidycrates", repos = c("https://mcanzi.r-universe.dev", "https://cloud.r-project.org"))
+install.packages("tidycrates")
 ```
 
 ## Token

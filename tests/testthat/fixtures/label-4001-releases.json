@@ -1,0 +1,38 @@
+{
+  "pagination": {
+    "page": 1,
+    "pages": 199,
+    "per_page": 3,
+    "items": 597,
+    "urls": {}
+  },
+  "releases": [
+    {
+      "status": "Accepted",
+      "format": "7\", Single",
+      "catno": "FHR 007",
+      "title": "Lantern Weather",
+      "id": 1001,
+      "year": 1994,
+      "artist": "Juniper Static"
+    },
+    {
+      "status": "Accepted",
+      "format": "2x12\", Comp",
+      "catno": "FHR 011",
+      "title": "Tidewater Sessions",
+      "id": 1002,
+      "year": 0,
+      "artist": "Various"
+    },
+    {
+      "status": "Accepted",
+      "format": "CD, Mixed",
+      "catno": "FHR 012",
+      "title": "Low Tide Mix",
+      "id": 1003,
+      "year": 1998,
+      "artist": "Ida Marsh"
+    }
+  ]
+}

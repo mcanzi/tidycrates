@@ -1,3 +1,7 @@
+# tidycrates (development version)
+
+* New hex logo: a photo of coloured panels behind white steel beams.
+
 # tidycrates 0.4.0
 
 * Since 1 December 2026, 'Discogs' answers requests without a personal

@@ -1,4 +1,4 @@
-# tidycrates <img src="man/figures/logo.png" align="right" height="139" alt="tidycrates logo, a Saint Bernard in the mountains with a record in its mouth" />
+# tidycrates <img src="man/figures/logo.png" align="right" height="139" alt="tidycrates logo, a photo of coloured panels behind white steel beams" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/mcanzi/tidycrates/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mcanzi/tidycrates/actions/workflows/R-CMD-check.yaml)

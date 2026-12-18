@@ -33,6 +33,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="tidycrates-development-version">tidycrates (development version)<a class="anchor" aria-label="anchor" href="#tidycrates-development-version"></a></h2>
+<ul><li>New hex logo: a photo of coloured panels behind white steel beams.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="tidycrates-040">tidycrates 0.4.0<a class="anchor" aria-label="anchor" href="#tidycrates-040"></a></h2>
 <ul><li>Since 1 December 2026, ‘Discogs’ answers requests without a personal access token with HTTP 401. Every function that sends requests now needs a token, set with <code><a href="../reference/dig_auth.html">dig_auth()</a></code> or in <code>DISCOGS_TOKEN</code>, and stops with an error before sending a request when none is set. The token is checked once for every request, instead of in <code><a href="../reference/dig_search.html">dig_search()</a></code>, <code><a href="../reference/dig_price_suggestions.html">dig_price_suggestions()</a></code> and <code><a href="../reference/dig_collection_value.html">dig_collection_value()</a></code> only.</li>
 <li>An HTTP 401 error says to check the token.</li>

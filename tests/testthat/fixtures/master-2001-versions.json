@@ -1,0 +1,68 @@
+{
+  "pagination": {
+    "page": 1,
+    "pages": 3,
+    "per_page": 3,
+    "items": 8,
+    "urls": {}
+  },
+  "versions": [
+    {
+      "id": 1001,
+      "label": "Fernhollow Records",
+      "country": "UK",
+      "title": "Lantern Weather",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "format": "Album",
+      "catno": "FHR 007",
+      "released": "1994-07-00",
+      "status": "Accepted",
+      "stats": {
+        "community": {
+          "in_wantlist": 10,
+          "in_collection": 5
+        }
+      }
+    },
+    {
+      "id": 1005,
+      "label": "Fernhollow Records",
+      "country": "UK & France",
+      "title": "Lantern Weather",
+      "major_formats": [
+        "CD"
+      ],
+      "format": "Album",
+      "catno": "FHR 007 CD",
+      "released": "1997",
+      "status": "Accepted",
+      "stats": {
+        "community": {
+          "in_wantlist": 10,
+          "in_collection": 5
+        }
+      }
+    },
+    {
+      "id": 1006,
+      "label": "Mossbank Tapes",
+      "country": "Poland",
+      "title": "Lantern Weather",
+      "major_formats": [
+        "Cassette"
+      ],
+      "format": "Album",
+      "catno": "MBT 012",
+      "released": "1997",
+      "status": "Accepted",
+      "stats": {
+        "community": {
+          "in_wantlist": 10,
+          "in_collection": 5
+        }
+      }
+    }
+  ]
+}
